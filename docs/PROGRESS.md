@@ -33,21 +33,35 @@
         role ADMIN), wrong password → code 1001, `/me` with token → user info,
         `/me` with garbage token → 401, stu1 → STUDENT role
 
+- [x] Stage 4 — Organization and users (2026-12-16), built and verified:
+      - Backend: `Major`/`ClassInfo` entities + mappers, `MajorService`,
+        `ClassService`, `UserService` with business rules (unique names/codes,
+        advisor must be ADVISOR, rep must be CLASS_REP, students must belong
+        to a class, users disabled instead of deleted, BCrypt on create/reset)
+      - Controllers: `GET` for logged-in users, mutations ADMIN-only via
+        `@PreAuthorize("hasRole('ADMIN')")` — first real permission checks
+      - Frontend: `MajorsView`, `ClassesView` (advisor/rep dropdowns),
+        `UsersView` (create/edit/enable/reset-password), central error toasts
+      - Tests: `MajorServiceTest` (4), `ClassServiceTest` (5),
+        `UserServiceTest` (4) — `mvn test` 24/24 green, `npm run build` OK
+      - Live suite (15 checks) all green incl.: duplicate major → 2001,
+        STUDENT as advisor → 2103, class-with-students delete → 2105,
+        stu1 on admin endpoints → 403 twice, create user stu9 + login +
+        password reset round-trip
+
 ## Where we stopped (2026-12-16)
 
-Backend runs detached (`nohup`, log in /tmp/evaluation-backend.log) with the
-`future` DB account; frontend dev server on 5173. User is browser-testing the
-login flow. Next: their review + commit, then Stage 4.
+Stage 4 verified end-to-end. Backend runs detached with the `future` DB
+account; frontend on 5173. User reviews and commits, then Stage 5
+(categories & rules) — the second half of Day 4.
 
 ## Next
 
-1. **User: browser test** — login as `admin` / `123456` (all admin menus),
-   log out, login as `stu1` (only STUDENT menus).
-2. **User: review + commit** (suggested message below Stage 3 in the chat).
-3. Stage 4 — Organization and users (majors, classes, users, assignments).
-4. **User: confirm D1–D12** (still open — see Known problems 1).
-5. **User: git init + push to GitHub/Gitee** — Day 5 git check needs
-   daily commits; the folder is still not a repository.
+1. **User: browser test + commit Stage 4** (suggested message below in chat).
+2. Stage 5 — Categories and rules (cap/weight, per term, ADMIN).
+3. **User: confirm D1–D12** (still open — see Known problems 1).
+4. Git: repo pushed (github.com/future59/School_project) but as ONE bulk
+   commit — commit each stage separately from now on (Day 5 git check).
 
 ## Known problems / open questions
 
@@ -55,7 +69,8 @@ login flow. Next: their review + commit, then Stage 4.
    per class, D7 conditional update, D8 5MB/5 files, D10 24h JWT).
 2. Frontend build warns "chunk > 500 kB" because Element Plus is fully
    imported — acceptable for this project; can be optimized later if wanted.
-3. Git repo not yet initialized in this folder (user does commits).
+3. Git repo: pushed to github.com/future59/School_project, but Stages 1–3
+   went up as ONE "Initial project commit" — commit per stage from now on.
 4. `JWT_SECRET` uses a dev-only default from application.yml — fine locally,
    must be set via environment in any real deployment.
 5. The backend uses the personal MySQL account `future` instead of a

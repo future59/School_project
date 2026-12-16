@@ -13,3 +13,7 @@ uploads/
 # IDE
 .idea/
 .vscode/
+
+# course-provided materials (not to be published)
+Course_Guidelines_and_Grading_Rubric.docx
+Project_Topic_Bank.docx

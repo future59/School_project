@@ -4,6 +4,9 @@ import MainLayout from '../layout/MainLayout.vue'
 import LoginView from '../views/LoginView.vue'
 import HomeView from '../views/HomeView.vue'
 import PlaceholderView from '../views/PlaceholderView.vue'
+import MajorsView from '../views/MajorsView.vue'
+import ClassesView from '../views/ClassesView.vue'
+import UsersView from '../views/UsersView.vue'
 
 // Placeholder route factory: real pages replace these in their stages.
 const placeholder = (title, stage, roles) => ({
@@ -24,9 +27,9 @@ const routes = [
       { path: 'second-review', ...placeholder('Second Review', 7, ['ADVISOR']) },
       { path: 'base-scores', ...placeholder('Base Scores', 8, ['ADVISOR', 'ADMIN']) },
       { path: 'deductions', ...placeholder('Deductions', 8, ['ADVISOR', 'ADMIN']) },
-      { path: 'majors', ...placeholder('Majors', 4, ['ADMIN']) },
-      { path: 'classes', ...placeholder('Classes', 4, ['ADMIN']) },
-      { path: 'users', ...placeholder('Users', 4, ['ADMIN']) },
+      { path: 'majors', component: MajorsView, meta: { title: 'Majors', roles: ['ADMIN'] } },
+      { path: 'classes', component: ClassesView, meta: { title: 'Classes', roles: ['ADMIN'] } },
+      { path: 'users', component: UsersView, meta: { title: 'Users', roles: ['ADMIN'] } },
       { path: 'categories', ...placeholder('Categories & Rules', 5, ['ADMIN']) },
     ],
   },

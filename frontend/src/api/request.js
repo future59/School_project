@@ -18,7 +18,9 @@ request.interceptors.response.use(
   (response) => {
     const res = response.data
     if (res.code !== 0) {
-      // Business error (e.g. wrong password): reject so the page can show it.
+      // Business error (e.g. wrong password, duplicate name): toast once,
+      // then reject so the page knows the call failed.
+      ElMessage.error(res.message || 'Request failed')
       return Promise.reject(new Error(res.message || 'Request failed'))
     }
     return res
