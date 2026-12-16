@@ -165,16 +165,11 @@ public class AttachmentService {
         if (student == null || student.getClassId() == null) {
             throw new BusinessException(2402, "Attachment not found");
         }
-        if ("CLASS_REP".equals(user.getRole()) && student.getClassId().equals(user.getClassId())) {
+        if (AccessScope.isClassRepOfStudent(user, student)) {
             return;
         }
-        if ("ADVISOR".equals(user.getRole())) {
-            Long count = classMapper.selectCount(new LambdaQueryWrapper<ClassInfo>()
-                    .eq(ClassInfo::getAdvisorId, user.getId())
-                    .eq(ClassInfo::getId, student.getClassId()));
-            if (count > 0) {
-                return;
-            }
+        if (AccessScope.isAdvisorOfStudentClass(user, student, classMapper)) {
+            return;
         }
         throw new BusinessException(2402, "Attachment not found");
     }

@@ -60,8 +60,10 @@ class ApplicationServiceTest {
         termMapper = mock(EvaluationTermMapper.class);
         userMapper = mock(UserMapper.class);
         classMapper = mock(ClassMapper.class);
-        service = new ApplicationService(applicationMapper, attachmentMapper,
-                categoryMapper, termMapper, userMapper, classMapper);
+        ApplicationAssembler assembler =
+                new ApplicationAssembler(categoryMapper, userMapper, classMapper, attachmentMapper);
+        service = new ApplicationService(applicationMapper, categoryMapper,
+                termMapper, userMapper, classMapper, assembler);
     }
 
     private User user(Long id, String role) {
@@ -188,5 +190,31 @@ class ApplicationServiceTest {
         // both the status reset and the cleared approved points must be in the SET clause
         assertTrue(sql.contains("status"));
         assertTrue(sql.contains("points_approved"));
+    }
+
+    @Test
+    void get_byClassRepOfSameClass_allowed() {
+        User rep = user(4L, "CLASS_REP");
+        when(userMapper.selectOne(any(Wrapper.class))).thenReturn(rep);
+        when(applicationMapper.selectById(1L)).thenReturn(app(1L, 6L, ApplicationStatus.PENDING_FIRST));
+        when(userMapper.selectById(6L)).thenReturn(user(6L, "STUDENT"));
+        when(categoryMapper.selectBatchIds(any())).thenReturn(java.util.List.of());
+        when(userMapper.selectBatchIds(any())).thenReturn(java.util.List.of());
+        when(attachmentMapper.selectList(any(Wrapper.class))).thenReturn(java.util.List.of());
+
+        com.evaluation.dto.ApplicationResponse response = service.get("rep1", 1L);
+
+        assertEquals(1L, response.getId());
+    }
+
+    @Test
+    void get_byStranger_throws() {
+        User stranger = user(7L, "STUDENT");
+        stranger.setClassId(2L);
+        when(userMapper.selectOne(any(Wrapper.class))).thenReturn(stranger);
+        when(applicationMapper.selectById(1L)).thenReturn(app(1L, 6L, ApplicationStatus.PENDING_FIRST));
+        when(userMapper.selectById(6L)).thenReturn(user(6L, "STUDENT"));
+
+        assertThrows(BusinessException.class, () -> service.get("stu2", 1L));
     }
 }

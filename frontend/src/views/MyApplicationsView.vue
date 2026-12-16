@@ -6,20 +6,14 @@ import {
   uploadAttachment, deleteAttachment, downloadAttachment,
 } from '../api/application'
 import { getTerms, getCategories } from '../api/category'
+import { getReviewHistory } from '../api/review'
+import { statusMeta } from '../utils/status'
+import ReviewTimeline from '../components/ReviewTimeline.vue'
 
 const applications = ref([])
 const loading = ref(false)
 
 const categories = ref([])
-
-const STATUS_META = {
-  PENDING_FIRST: { label: 'Pending first review', type: 'warning' },
-  PENDING_SECOND: { label: 'Pending second review', type: 'warning' },
-  APPROVED: { label: 'Approved', type: 'success' },
-  REJECTED: { label: 'Rejected', type: 'danger' },
-  RETURNED: { label: 'Returned', type: 'info' },
-}
-const statusMeta = (s) => STATUS_META[s] || { label: s, type: '' }
 
 // ---- create / edit dialog ----
 const dialogVisible = ref(false)
@@ -38,6 +32,7 @@ const rules = {
 // ---- details dialog (with attachments) ----
 const detailsVisible = ref(false)
 const details = ref(null)
+const history = ref([])
 const uploading = ref(false)
 
 async function load() {
@@ -121,6 +116,7 @@ async function save() {
 async function openDetails(row) {
   try {
     details.value = (await getApplication(row.id)).data
+    history.value = (await getReviewHistory(row.id)).data
     detailsVisible.value = true
   } catch {
     // the axios interceptor already showed the error
@@ -262,6 +258,9 @@ onMounted(load)
             <div class="el-upload__tip">PDF, JPG or PNG, max 5 MB each, at most 5 files</div>
           </template>
         </el-upload>
+
+        <h4 class="attachments-title">Review history</h4>
+        <ReviewTimeline :records="history" />
       </template>
     </el-dialog>
   </div>

@@ -9,6 +9,9 @@ import ClassesView from '../views/ClassesView.vue'
 import UsersView from '../views/UsersView.vue'
 import CategoriesView from '../views/CategoriesView.vue'
 import MyApplicationsView from '../views/MyApplicationsView.vue'
+import FirstReviewView from '../views/FirstReviewView.vue'
+import SecondReviewView from '../views/SecondReviewView.vue'
+import MyScoresView from '../views/MyScoresView.vue'
 
 // Placeholder route factory: real pages replace these in their stages.
 const placeholder = (title, stage, roles) => ({
@@ -24,9 +27,9 @@ const routes = [
     children: [
       { path: '', name: 'home', component: HomeView },
       { path: 'my-applications', component: MyApplicationsView, meta: { title: 'My Applications', roles: ['STUDENT', 'CLASS_REP'] } },
-      { path: 'my-scores', ...placeholder('My Scores', 8, ['STUDENT', 'CLASS_REP']) },
-      { path: 'first-review', ...placeholder('First Review', 7, ['CLASS_REP']) },
-      { path: 'second-review', ...placeholder('Second Review', 7, ['ADVISOR']) },
+      { path: 'my-scores', component: MyScoresView, meta: { title: 'My Scores', roles: ['STUDENT', 'CLASS_REP'] } },
+      { path: 'first-review', component: FirstReviewView, meta: { title: 'First Review', roles: ['CLASS_REP'] } },
+      { path: 'second-review', component: SecondReviewView, meta: { title: 'Second Review', roles: ['ADVISOR'] } },
       { path: 'base-scores', ...placeholder('Base Scores', 8, ['ADVISOR', 'ADMIN']) },
       { path: 'deductions', ...placeholder('Deductions', 8, ['ADVISOR', 'ADMIN']) },
       { path: 'majors', component: MajorsView, meta: { title: 'Majors', roles: ['ADMIN'] } },

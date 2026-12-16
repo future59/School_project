@@ -5,15 +5,12 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.evaluation.common.ApplicationStatus;
 import com.evaluation.dto.ApplicationRequest;
 import com.evaluation.dto.ApplicationResponse;
-import com.evaluation.dto.AttachmentResponse;
 import com.evaluation.entity.Application;
-import com.evaluation.entity.Attachment;
 import com.evaluation.entity.Category;
 import com.evaluation.entity.EvaluationTerm;
 import com.evaluation.entity.User;
 import com.evaluation.exception.BusinessException;
 import com.evaluation.mapper.ApplicationMapper;
-import com.evaluation.mapper.AttachmentMapper;
 import com.evaluation.mapper.CategoryMapper;
 import com.evaluation.mapper.ClassMapper;
 import com.evaluation.mapper.EvaluationTermMapper;
@@ -21,10 +18,6 @@ import com.evaluation.mapper.UserMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Student side of the application lifecycle:
@@ -32,31 +25,32 @@ import java.util.stream.Collectors;
  *   OWN application, which skips first review -> PENDING_SECOND
  * - edit + resubmit: only allowed while RETURNED, then back to the same
  *   initial status and points_approved is cleared (it must be confirmed again)
- * - a student can only see and change their own applications
- * (Reviewer-side transitions live in ReviewService, Stage 7.)
+ * - a student can only see and change their own applications; reviewers of
+ *   the same class/assigned classes and admins can also view them
+ * (Reviewer-side transitions live in ReviewService - the one transition class.)
  */
 @Service
 public class ApplicationService {
 
     private final ApplicationMapper applicationMapper;
-    private final AttachmentMapper attachmentMapper;
     private final CategoryMapper categoryMapper;
     private final EvaluationTermMapper termMapper;
     private final UserMapper userMapper;
     private final ClassMapper classMapper;
+    private final ApplicationAssembler assembler;
 
     public ApplicationService(ApplicationMapper applicationMapper,
-                              AttachmentMapper attachmentMapper,
                               CategoryMapper categoryMapper,
                               EvaluationTermMapper termMapper,
                               UserMapper userMapper,
-                              ClassMapper classMapper) {
+                              ClassMapper classMapper,
+                              ApplicationAssembler assembler) {
         this.applicationMapper = applicationMapper;
-        this.attachmentMapper = attachmentMapper;
         this.categoryMapper = categoryMapper;
         this.termMapper = termMapper;
         this.userMapper = userMapper;
         this.classMapper = classMapper;
+        this.assembler = assembler;
     }
 
     public void submit(String username, ApplicationRequest request) {
@@ -80,14 +74,14 @@ public class ApplicationService {
         List<Application> apps = applicationMapper.selectList(new LambdaQueryWrapper<Application>()
                 .eq(Application::getStudentId, user.getId())
                 .orderByDesc(Application::getId));
-        return toResponses(apps);
+        return assembler.assemble(apps);
     }
 
     public ApplicationResponse get(String username, Long id) {
         User user = requireUser(username);
         Application app = getOrThrow(id);
-        requireOwnerOrAdmin(user, app);
-        return toResponses(List.of(app)).get(0);
+        requireViewAccess(user, app);
+        return assembler.assemble(List.of(app)).get(0);
     }
 
     public void update(String username, Long id, ApplicationRequest request) {
@@ -145,10 +139,18 @@ public class ApplicationService {
         return app;
     }
 
-    private void requireOwnerOrAdmin(User user, Application app) {
-        if (!"ADMIN".equals(user.getRole()) && !app.getStudentId().equals(user.getId())) {
-            throw new BusinessException(2402, "Application not found");
+    /** Owner, scoped reviewers (AccessScope) or admin may view the application. */
+    private void requireViewAccess(User user, Application app) {
+        if ("ADMIN".equals(user.getRole()) || app.getStudentId().equals(user.getId())) {
+            return;
         }
+        User student = userMapper.selectById(app.getStudentId());
+        if (student != null && student.getClassId() != null
+                && (AccessScope.isClassRepOfStudent(user, student)
+                        || AccessScope.isAdvisorOfStudentClass(user, student, classMapper))) {
+            return;
+        }
+        throw new BusinessException(2402, "Application not found");
     }
 
     private User requireUser(String username) {
@@ -158,53 +160,5 @@ public class ApplicationService {
             throw new BusinessException(2202, "User not found");
         }
         return user;
-    }
-
-    /** Small in-memory join: categories, students, class names, attachments. */
-    private List<ApplicationResponse> toResponses(List<Application> apps) {
-        if (apps.isEmpty()) {
-            return List.of();
-        }
-        Set<Long> categoryIds = apps.stream().map(Application::getCategoryId).collect(Collectors.toSet());
-        Map<Long, Category> categories = categoryMapper.selectBatchIds(categoryIds).stream()
-                .collect(Collectors.toMap(Category::getId, c -> c));
-        Set<Long> studentIds = apps.stream().map(Application::getStudentId).collect(Collectors.toSet());
-        Map<Long, User> students = userMapper.selectBatchIds(studentIds).stream()
-                .collect(Collectors.toMap(User::getId, s -> s));
-        Set<Long> classIds = students.values().stream()
-                .map(User::getClassId).filter(Objects::nonNull).collect(Collectors.toSet());
-        Map<Long, String> classNames = classIds.isEmpty() ? Map.of()
-                : classMapper.selectBatchIds(classIds).stream()
-                        .collect(Collectors.toMap(com.evaluation.entity.ClassInfo::getId,
-                                com.evaluation.entity.ClassInfo::getName));
-        Set<Long> appIds = apps.stream().map(Application::getId).collect(Collectors.toSet());
-        Map<Long, List<AttachmentResponse>> attachmentsByApp =
-                attachmentMapper.selectList(new LambdaQueryWrapper<Attachment>()
-                                .in(Attachment::getApplicationId, appIds)
-                                .orderByAsc(Attachment::getId))
-                        .stream()
-                        .collect(Collectors.groupingBy(Attachment::getApplicationId,
-                                Collectors.mapping(a -> new AttachmentResponse(a.getId(),
-                                        a.getOriginalName(), a.getContentType(),
-                                        a.getSize(), a.getUploadedAt()),
-                                        Collectors.toList())));
-
-        return apps.stream().map(app -> {
-            User student = students.get(app.getStudentId());
-            Category category = categories.get(app.getCategoryId());
-            String className = student != null && student.getClassId() != null
-                    ? classNames.get(student.getClassId()) : null;
-            return new ApplicationResponse(
-                    app.getId(), app.getStudentId(),
-                    student == null ? null : student.getRealName(),
-                    student == null ? null : student.getStudentNo(),
-                    className,
-                    app.getTermId(), app.getCategoryId(),
-                    category == null ? null : category.getName(),
-                    app.getTitle(), app.getDescription(),
-                    app.getPointsRequested(), app.getPointsApproved(),
-                    app.getStatus(), app.getCreatedAt(), app.getUpdatedAt(),
-                    attachmentsByApp.getOrDefault(app.getId(), List.of()));
-        }).toList();
     }
 }

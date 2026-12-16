@@ -80,19 +80,45 @@
         PENDING_FIRST with points_approved cleared. Demo data left in place:
         app 1 (stu1, PENDING_FIRST, 1 attachment), app 2 (rep1, PENDING_SECOND)
 
+- [x] Stage 7 — Two-level review + MVP basic scoring (2026-12-16), built and verified:
+      - Backend: `ReviewService` (ALL reviewer transitions in one class per the
+        workflow rule: rep approve→PENDING_SECOND / reject / return; advisor
+        approve→APPROVED + confirmed points / reject / return; batch approve
+        validates all first, then applies; D7 double-review guard = one
+        conditional UPDATE ... WHERE status = <from>, 0 rows → 2505 "already
+        processed"), `ReviewRecord` history (insert-only) + history endpoint,
+        `AccessScope` (rep/advisor scope shared by applications, attachments,
+        reviews), `ApplicationAssembler` (shared join logic), queues
+        `GET /api/reviews/first|second`
+      - Scoring MVP: `ScoreService` + `GET /api/scores/mine` — total =
+        base 0 + Σ min(Σ approved, cap) × weight − deductions 0, BigDecimal
+        scale 2 HALF_UP (D2/D11); full version (base/deductions/rankings) in Stage 8
+      - Frontend: `FirstReviewView`, `SecondReviewView` (batch approve, points
+        input), `MyScoresView`, shared `ReviewTimeline` + status helper,
+        history also shown to the student in their details dialog
+      - Tests: `ReviewServiceTest` (12 incl. race guard, batch validation,
+        history), `ScoreServiceTest` (3) — `mvn test` 60/60 green,
+        `npm run build` OK
+      - Live suite (19 checks) all green incl.: rep1 sees only own class,
+        rep2/advisor2 queues empty, full approve chain, re-review → 2501,
+        history rows correct, batch approve → 2, stu1 score = 13.50
+        hand-checked, admin on /scores/mine → 403
+      - **MVP demo works end-to-end: submit → review → approve → score**
+
 ## Where we stopped (2026-12-16)
 
-Stage 6 verified end-to-end (we are a day ahead of the day plan). Backend
-runs detached with the `future` DB account; frontend on 5173. Next: Stage 7
-(two-level review) — the last piece of the Day 5 MVP demo.
+The MVP is complete (Day 5's goal reached two days early). Demo data in the
+DB: app 1 APPROVED 3.00 (full two-review chain), app 2 REJECTED, apps 3+4
+batch-approved. Backend runs detached with the `future` DB account;
+frontend on 5173.
 
 ## Next
 
-1. **User: browser test + commit Stage 6.**
-2. Stage 7 — Two-level review (state machine in ReviewService, review
-   history, batch approve for advisors, conditional-update double-review
-   guard D7) — then the MVP demo works end-to-end.
-3. **User: confirm D1–D12** (still open — see Known problems 1).
+1. **User: browser test the MVP + commit Stage 7.**
+2. Stage 8 — Base scores, deductions (manual + Excel import), full scoring,
+   rankings by class/major, breakdown page.
+3. **User: confirm D1–D12** (STILL open — see Known problems 1).
+4. Day 5 git check + MVP demo — practice the demo script from the chat.
 
 ## Known problems / open questions
 
