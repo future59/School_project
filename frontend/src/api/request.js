@@ -16,6 +16,10 @@ request.interceptors.request.use((config) => {
 
 request.interceptors.response.use(
   (response) => {
+    // Blob responses (file downloads) are not envelopes - hand them over as-is.
+    if (response.data instanceof Blob) {
+      return response.data
+    }
     const res = response.data
     if (res.code !== 0) {
       // Business error (e.g. wrong password, duplicate name): toast once,

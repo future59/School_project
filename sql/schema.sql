@@ -107,6 +107,7 @@ CREATE TABLE application (
     title            VARCHAR(200)   NOT NULL,
     description      VARCHAR(2000)  NULL,
     points_requested DECIMAL(10, 2) NOT NULL,
+    points_approved  DECIMAL(10, 2) NULL COMMENT 'points confirmed by the advisor on approval',
     status           VARCHAR(20)    NOT NULL DEFAULT 'PENDING_FIRST',
     created_at       DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

@@ -8,6 +8,7 @@ import MajorsView from '../views/MajorsView.vue'
 import ClassesView from '../views/ClassesView.vue'
 import UsersView from '../views/UsersView.vue'
 import CategoriesView from '../views/CategoriesView.vue'
+import MyApplicationsView from '../views/MyApplicationsView.vue'
 
 // Placeholder route factory: real pages replace these in their stages.
 const placeholder = (title, stage, roles) => ({
@@ -22,7 +23,7 @@ const routes = [
     component: MainLayout,
     children: [
       { path: '', name: 'home', component: HomeView },
-      { path: 'my-applications', ...placeholder('My Applications', 6, ['STUDENT', 'CLASS_REP']) },
+      { path: 'my-applications', component: MyApplicationsView, meta: { title: 'My Applications', roles: ['STUDENT', 'CLASS_REP'] } },
       { path: 'my-scores', ...placeholder('My Scores', 8, ['STUDENT', 'CLASS_REP']) },
       { path: 'first-review', ...placeholder('First Review', 7, ['CLASS_REP']) },
       { path: 'second-review', ...placeholder('Second Review', 7, ['ADVISOR']) },

@@ -62,20 +62,37 @@
         2301, same name in another term → allowed, negative cap → 400,
         stu1 → 403, update + verify, cleanup back to seed state
 
+- [x] Stage 6 — Applications and attachments (2026-12-16), built and verified:
+      - Backend: `Application` + `Attachment` entities/mappers, `ApplicationService`
+        (submit -> PENDING_FIRST; a class rep's OWN application skips first
+        review -> PENDING_SECOND; edit+resubmit only from RETURNED, clears
+        points_approved; ownership checks everywhere), `AttachmentService`
+        (PDF/JPG/PNG only, <= 5 MB, <= 5 per application, UUID names on disk,
+        permission-checked download: owner / class rep of the class / advisor
+        of the class / admin), `application.points_approved` column added
+      - Frontend: `MyApplicationsView` (status tags, create/edit+resubmit
+        dialogs, details dialog with upload/download/delete)
+      - Tests: `ApplicationServiceTest` (7), `AttachmentServiceTest` (7,
+        real temp dir) — `mvn test` 43/43 green, `npm run build` OK
+      - Live suite (13 checks) all green incl.: submit statuses, .txt -> 2407,
+        6 MB file -> 400, 6th attachment -> 2408, stranger download -> 2402,
+        edit when not returned -> 2403, RETURNED -> edit+resubmit ->
+        PENDING_FIRST with points_approved cleared. Demo data left in place:
+        app 1 (stu1, PENDING_FIRST, 1 attachment), app 2 (rep1, PENDING_SECOND)
+
 ## Where we stopped (2026-12-16)
 
-Stage 5 verified end-to-end; Day 4 (Stages 4+5) is complete. Backend runs
-detached with the `future` DB account; frontend on 5173. Next: user review +
-commit, then Day 5 = Stages 6+7 (applications & two-level review) — the MVP
-demo + git check day.
+Stage 6 verified end-to-end (we are a day ahead of the day plan). Backend
+runs detached with the `future` DB account; frontend on 5173. Next: Stage 7
+(two-level review) — the last piece of the Day 5 MVP demo.
 
 ## Next
 
-1. **User: browser test + commit Stages 4 and 5** (separate commits!).
-2. Stage 6 — Applications and attachments (submit/edit/resubmit, upload rules).
-3. Stage 7 — Two-level review (state machine, history, batch approve) — the
-   Day 5 MVP: submit → review → approve → score must work in a demo.
-4. **User: confirm D1–D12** (still open — see Known problems 1).
+1. **User: browser test + commit Stage 6.**
+2. Stage 7 — Two-level review (state machine in ReviewService, review
+   history, batch approve for advisors, conditional-update double-review
+   guard D7) — then the MVP demo works end-to-end.
+3. **User: confirm D1–D12** (still open — see Known problems 1).
 
 ## Known problems / open questions
 

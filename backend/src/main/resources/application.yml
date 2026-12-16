@@ -10,7 +10,8 @@ spring:
   servlet:
     multipart:
       max-file-size: 5MB
-      max-request-size: 25MB
+      # up to 5 attachments of 5 MB each, plus multipart overhead
+      max-request-size: 30MB
 
 mybatis-plus:
   configuration:
