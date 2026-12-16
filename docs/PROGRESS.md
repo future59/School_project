@@ -49,19 +49,33 @@
         stu1 on admin endpoints → 403 twice, create user stu9 + login +
         password reset round-trip
 
+- [x] Stage 5 — Categories and rules (2026-12-16), built and verified:
+      - Backend: `Category` + `EvaluationTerm` entities/mappers, `CategoryService`
+        (names unique per term, delete refused when applications exist, caps and
+        weights in the DB never hard-coded), `TermService` (read-only list),
+        controllers (`GET` any user, mutations ADMIN-only)
+      - Frontend: `CategoriesView` with term selector (active term preselected),
+        cap/weight/sort inputs, create/edit/delete
+      - Tests: `CategoryServiceTest` (5) — `mvn test` 29/29 green,
+        `npm run build` OK
+      - Live suite (12 checks) all green incl.: duplicate name in same term →
+        2301, same name in another term → allowed, negative cap → 400,
+        stu1 → 403, update + verify, cleanup back to seed state
+
 ## Where we stopped (2026-12-16)
 
-Stage 4 verified end-to-end. Backend runs detached with the `future` DB
-account; frontend on 5173. User reviews and commits, then Stage 5
-(categories & rules) — the second half of Day 4.
+Stage 5 verified end-to-end; Day 4 (Stages 4+5) is complete. Backend runs
+detached with the `future` DB account; frontend on 5173. Next: user review +
+commit, then Day 5 = Stages 6+7 (applications & two-level review) — the MVP
+demo + git check day.
 
 ## Next
 
-1. **User: browser test + commit Stage 4** (suggested message below in chat).
-2. Stage 5 — Categories and rules (cap/weight, per term, ADMIN).
-3. **User: confirm D1–D12** (still open — see Known problems 1).
-4. Git: repo pushed (github.com/future59/School_project) but as ONE bulk
-   commit — commit each stage separately from now on (Day 5 git check).
+1. **User: browser test + commit Stages 4 and 5** (separate commits!).
+2. Stage 6 — Applications and attachments (submit/edit/resubmit, upload rules).
+3. Stage 7 — Two-level review (state machine, history, batch approve) — the
+   Day 5 MVP: submit → review → approve → score must work in a demo.
+4. **User: confirm D1–D12** (still open — see Known problems 1).
 
 ## Known problems / open questions
 

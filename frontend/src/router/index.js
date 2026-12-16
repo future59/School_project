@@ -7,6 +7,7 @@ import PlaceholderView from '../views/PlaceholderView.vue'
 import MajorsView from '../views/MajorsView.vue'
 import ClassesView from '../views/ClassesView.vue'
 import UsersView from '../views/UsersView.vue'
+import CategoriesView from '../views/CategoriesView.vue'
 
 // Placeholder route factory: real pages replace these in their stages.
 const placeholder = (title, stage, roles) => ({
@@ -30,7 +31,7 @@ const routes = [
       { path: 'majors', component: MajorsView, meta: { title: 'Majors', roles: ['ADMIN'] } },
       { path: 'classes', component: ClassesView, meta: { title: 'Classes', roles: ['ADMIN'] } },
       { path: 'users', component: UsersView, meta: { title: 'Users', roles: ['ADMIN'] } },
-      { path: 'categories', ...placeholder('Categories & Rules', 5, ['ADMIN']) },
+      { path: 'categories', component: CategoriesView, meta: { title: 'Categories & Rules', roles: ['ADMIN'] } },
     ],
   },
 ]
