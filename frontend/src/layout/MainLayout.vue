@@ -18,6 +18,7 @@ const allMenus = [
   { path: '/second-review', title: 'Second Review', roles: ['ADVISOR'] },
   { path: '/base-scores', title: 'Base Scores', roles: ['ADVISOR', 'ADMIN'] },
   { path: '/deductions', title: 'Deductions', roles: ['ADVISOR', 'ADMIN'] },
+  { path: '/rankings', title: 'Rankings', roles: ['CLASS_REP', 'ADVISOR', 'ADMIN'] },
   { path: '/majors', title: 'Majors', roles: ['ADMIN'] },
   { path: '/classes', title: 'Classes', roles: ['ADMIN'] },
   { path: '/users', title: 'Users', roles: ['ADMIN'] },

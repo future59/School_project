@@ -41,7 +41,7 @@ public class AuthService {
             throw new BusinessException(1002, "This account is disabled");
         }
         String token = jwtUtil.createToken(user.getUsername(), user.getRole());
-        return new LoginResponse(token, user.getUsername(), user.getRealName(), user.getRole());
+        return new LoginResponse(token, user.getId(), user.getUsername(), user.getRealName(), user.getRole());
     }
 
     public UserInfoResponse getMe(String username) {
@@ -50,7 +50,7 @@ public class AuthService {
         if (user == null) {
             throw new BusinessException(1001, "User no longer exists");
         }
-        return new UserInfoResponse(user.getUsername(), user.getRealName(),
+        return new UserInfoResponse(user.getId(), user.getUsername(), user.getRealName(),
                 user.getRole(), user.getStudentNo(), user.getClassId());
     }
 }

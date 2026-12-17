@@ -51,7 +51,7 @@ onMounted(load)
         class="hint"
         type="info"
         :closable="false"
-        title="MVP version: only approved applications count. Base scores, deductions and rankings arrive in Stage 8."
+        title="Total = base score + category contributions − deductions. Only approved applications count; caps and weights come from the database."
       />
     </template>
   </div>

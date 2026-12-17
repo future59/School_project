@@ -34,6 +34,7 @@ export const useAuthStore = defineStore('auth', {
       const res = await apiLogin({ username, password })
       this.token = res.data.token
       this.user = {
+        id: res.data.id,
         username: res.data.username,
         realName: res.data.realName,
         role: res.data.role,

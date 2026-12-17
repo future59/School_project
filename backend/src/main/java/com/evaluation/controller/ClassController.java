@@ -36,6 +36,14 @@ public class ClassController {
         return ApiResponse.ok(classService.list());
     }
 
+    @GetMapping("/{classId}/students")
+    @PreAuthorize("hasAnyRole('ADMIN','ADVISOR','CLASS_REP')")
+    public ApiResponse<List<com.evaluation.dto.UserResponse>> students(
+            org.springframework.security.core.Authentication authentication,
+            @PathVariable Long classId) {
+        return ApiResponse.ok(classService.students(authentication.getName(), classId));
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> create(@Valid @RequestBody ClassRequest request) {

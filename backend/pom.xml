@@ -59,6 +59,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Excel import/export (base scores and deductions) -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+            <version>4.0.3</version>
+        </dependency>
+
         <!-- MyBatis-Plus (ORM for MySQL) -->
         <dependency>
             <groupId>com.baomidou</groupId>

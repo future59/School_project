@@ -27,9 +27,17 @@ public final class AccessScope {
         if (!"ADVISOR".equals(user.getRole()) || student.getClassId() == null) {
             return false;
         }
+        return isAdvisorOfClass(user, student.getClassId(), classMapper);
+    }
+
+    /** Is this advisor assigned to this exact class? (D4: one advisor per class) */
+    public static boolean isAdvisorOfClass(User user, Long classId, ClassMapper classMapper) {
+        if (!"ADVISOR".equals(user.getRole()) || classId == null) {
+            return false;
+        }
         Long count = classMapper.selectCount(new LambdaQueryWrapper<ClassInfo>()
                 .eq(ClassInfo::getAdvisorId, user.getId())
-                .eq(ClassInfo::getId, student.getClassId()));
+                .eq(ClassInfo::getId, classId));
         return count != null && count > 0;
     }
 }

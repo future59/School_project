@@ -113,6 +113,40 @@ public class ClassService {
         classMapper.deleteById(id);
     }
 
+    /**
+     * The class roster (students + class rep) for dropdowns on the
+     * base-score and deduction pages. Visible to the class's advisor,
+     * the class rep and admins.
+     */
+    public List<com.evaluation.dto.UserResponse> students(String username, Long classId) {
+        User user = userMapper.selectOne(new LambdaQueryWrapper<User>()
+                .eq(User::getUsername, username));
+        if (user == null) {
+            throw new BusinessException(2202, "User not found");
+        }
+        boolean allowed = "ADMIN".equals(user.getRole())
+                || AccessScope.isAdvisorOfClass(user, classId, classMapper)
+                || ("CLASS_REP".equals(user.getRole()) && classId.equals(user.getClassId()));
+        if (!allowed) {
+            throw new BusinessException(2603, "You can only see the roster of your own class");
+        }
+        String className = classNameOf(classId);
+        return userMapper.selectList(new LambdaQueryWrapper<User>()
+                        .eq(User::getClassId, classId)
+                        .and(w -> w.eq(User::getRole, "STUDENT").or().eq(User::getRole, "CLASS_REP"))
+                        .orderByAsc(User::getStudentNo))
+                .stream()
+                .map(s -> new com.evaluation.dto.UserResponse(s.getId(), s.getUsername(),
+                        s.getRealName(), s.getRole(), s.getStudentNo(), s.getClassId(),
+                        className, s.getEnabled()))
+                .toList();
+    }
+
+    private String classNameOf(Long classId) {
+        ClassInfo classInfo = classMapper.selectById(classId);
+        return classInfo == null ? null : classInfo.getName();
+    }
+
     private ClassInfo getOrThrow(Long id) {
         ClassInfo classInfo = classMapper.selectById(id);
         if (classInfo == null) {

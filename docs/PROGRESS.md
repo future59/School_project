@@ -105,20 +105,43 @@
         hand-checked, admin on /scores/mine → 403
       - **MVP demo works end-to-end: submit → review → approve → score**
 
+- [x] Stage 8 — Base scores, deductions, full scoring, rankings (2026-12-16),
+      built and verified:
+      - Backend: `BaseScoreService` (upsert per student/term + Excel import
+        with per-row error reporting), `DeductionService` (CRUD + Excel
+        import), full `ScoreService` (base + bonus − deductions, D3 rankings
+        by class/major with sequential tie-broken ranks), EasyExcel 4.0.3,
+        `GET /api/classes/{id}/students` roster, user `id` added to login/me
+      - Scope everywhere: advisor → assigned classes only, admin → any,
+        class rep → own class rankings; frontend class dropdowns filter
+        by advisorId
+      - Frontend: `BaseScoresView` (inline edit, template download, import
+        with error list), `DeductionsView` (create/delete/import),
+        `RankingsView` (class + major tabs, medal tags for top 3)
+      - Tests: `ScoreServiceTest` (+base/deductions/ranking tie-break),
+        `BaseScoreServiceTest` (real .xlsx round-trip), `DeductionServiceTest`
+        (real .xlsx) — `mvn test` 71/71 green, `npm run build` OK
+      - Live suite (18 checks) all green incl.: scope 2603s, Excel import
+        of a hand-built .xlsx (1 imported, 2 row errors), stu1 total
+        88.00 + 13.50 − 2.00 = 99.50, class/major rankings with D3
+        tie-breaks, template download, roster, delete round-trip
+
 ## Where we stopped (2026-12-16)
 
-The MVP is complete (Day 5's goal reached two days early). Demo data in the
-DB: app 1 APPROVED 3.00 (full two-review chain), app 2 REJECTED, apps 3+4
-batch-approved. Backend runs detached with the `future` DB account;
-frontend on 5173.
+Stages 1-8 complete. All REQUIRED features now work: login/roles,
+organization, categories/rules, applications+attachments, two-level review,
+base scores + deductions (manual + Excel), automatic scoring, rankings,
+itemized breakdown. Only Stage 9 (Excel export) and Stage 10 (testing,
+security pass, peer fixes) remain. Backend detached with the `future` DB
+account; frontend on 5173.
 
 ## Next
 
-1. **User: browser test the MVP + commit Stage 7.**
-2. Stage 8 — Base scores, deductions (manual + Excel import), full scoring,
-   rankings by class/major, breakdown page.
-3. **User: confirm D1–D12** (STILL open — see Known problems 1).
-4. Day 5 git check + MVP demo — practice the demo script from the chat.
+1. **User: browser test + commit Stage 8.**
+2. Stage 9 — Excel export (class ranking sheet + individual student report).
+3. Stage 10 — Testing & security pass, fix peer-test Git Issues.
+4. **User: confirm D1–D12** — D2/D3/D11 are now IMPLEMENTED and unconfirmed;
+   they must be confirmed before the defense (see Known problems 1).
 
 ## Known problems / open questions
 
