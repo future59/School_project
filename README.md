@@ -132,3 +132,8 @@ Open http://localhost:5173 (dev server proxies `/api` to the backend on 8080).
 - `docs/05-day-plan.md` — 10-day plan
 - `docs/PROGRESS.md` — done / next / known problems
 - `docs/AI_USAGE_LOG.md` — AI usage log (rubric requirement)
+- `docs/SECURITY-CHECKLIST.md` — security pass: 16 rules + known limits
+- `docs/10-final-report.md` — final report (incl. the rubric's AI-usage section)
+- `docs/11-demo-script.md` — 5–8 min defense demo script
+- `docs/12-defense-qa.md` — per-file talking points, Q&A bank, live micro-modification practice
+- `docs/slides/defense-slides.pptx` — presentation slides (regenerate: `node /tmp/slides-gen/gen-slides.mjs`)

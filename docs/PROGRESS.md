@@ -159,21 +159,50 @@
       - PENDING (Day 8): peer-test Git Issues — none filed yet, fix when
         they arrive
 
-## Where we stopped (2026-12-17)
+- [x] Stage 11 — Report, slides, demo script, defense practice materials
+      (2026-12-18):
+      - `docs/10-final-report.md` — full report incl. the rubric's required
+        AI-usage section (tools, modules, 11 bugs found & fixed, verification)
+      - `docs/slides/defense-slides.pptx` — 12 slides (generated with
+        pptxgenjs via npm; regenerable script in /tmp/slides-gen)
+      - `docs/11-demo-script.md` — minute-by-minute 5–8 min defense flow
+        incl. instructor-requested edge cases
+      - `docs/12-defense-qa.md` — per-file talking points, 13-question
+        answer bank, 5 live micro-modification drills
+      - README docs list updated
+      - Git history verified: per-stage commits across Dec 16–17 ✓
 
-Stages 1-9 + the security pass are complete. Remaining work: peer-test
-issues (Day 8), then Stage 11 (report, slides, demo script, defense
-practice). Backend detached with the `future` DB account; frontend on 5173.
+- [x] Optional extra — ECharts dashboard (2026-12-18), built and verified:
+      - Backend: `GET /api/dashboard` (ADMIN/ADVISOR): headline counts,
+        applications by status and by category, average total per class
+        (advisor → own classes only; averages reuse ScoreService.classRanking
+        so the formula and scope checks are not duplicated)
+      - Frontend: `EChart.vue` wrapper + role-aware Home page — managers get
+        stat cards + status pie + category bar + class-average bar; students
+        get their own applications pie + total score card
+      - Tests: `DashboardServiceTest` (2) — `mvn test` 86/86 green,
+        `npm run build` OK
+      - Live: admin dashboard correct (7 students / 6 applications /
+        averages incl. CS Class 1 47.38), advisor1 sees only CS classes,
+        student → 403
+
+## Where we stopped (2026-12-18, Day 5)
+
+Everything is built — all required features plus the optional ECharts
+dashboard. The Day 6 CHANGE REQUEST arrives tomorrow — paste it here and
+we will show its effect on DB/backend/frontend/tests, then implement it
+step by step. Day 8 = peer testing.
 
 ## Next
 
-1. **User: browser test + commit Stage 10.**
-2. **User: confirm D1–D12** — STILL open (see Known problems 1); they must
-   be confirmed before the defense.
-3. Day 8 peer testing: fix the Git Issues filed against this repo; file
-   3-5 issues on a classmate's repo (rubric requirement).
-4. Stage 11 — Report (incl. AI usage log), slides, demo script, defense
-   practice.
+1. **User: commit Stage 11.**
+2. **User: mark D1–D12 as ✓ in `docs/01-er-diagram.md`** (they are all
+   implemented — the doc still says "proposals").
+3. **Day 6 (Dec 19): paste the instructor's change request here.**
+4. **Day 8 (Dec 21): peer testing** — file 3–5 issues on a classmate's
+   repo; fix the issues filed against this one.
+5. Practice the defense out loud with `docs/11-demo-script.md` +
+   `docs/12-defense-qa.md`.
 
 ## Known problems / open questions
 
