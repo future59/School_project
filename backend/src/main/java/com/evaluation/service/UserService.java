@@ -83,8 +83,14 @@ public class UserService {
         userMapper.insert(user);
     }
 
-    public void update(Long id, UserUpdateRequest request) {
+    public void update(String username, Long id, UserUpdateRequest request) {
+        User requester = requireUser(username);
         getOrThrow(id);
+        // Security pass (Stage 10): nobody may disable their own account -
+        // otherwise the last admin could lock the whole system.
+        if (requester.getId().equals(id) && !Boolean.TRUE.equals(request.getEnabled())) {
+            throw new BusinessException(2604, "You cannot disable your own account");
+        }
         validateRole(request.getRole());
         validateClass(request.getRole(), request.getClassId());
         ensureStudentNoUnique(request.getStudentNo(), id);
@@ -111,6 +117,15 @@ public class UserService {
 
     private User getOrThrow(Long id) {
         User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BusinessException(2202, "User not found");
+        }
+        return user;
+    }
+
+    private User requireUser(String username) {
+        User user = userMapper.selectOne(new LambdaQueryWrapper<User>()
+                .eq(User::getUsername, username));
         if (user == null) {
             throw new BusinessException(2202, "User not found");
         }

@@ -47,8 +47,10 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<Void> update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request) {
-        userService.update(id, request);
+    public ApiResponse<Void> update(org.springframework.security.core.Authentication authentication,
+                                    @PathVariable Long id,
+                                    @Valid @RequestBody UserUpdateRequest request) {
+        userService.update(authentication.getName(), id, request);
         return ApiResponse.ok(null);
     }
 

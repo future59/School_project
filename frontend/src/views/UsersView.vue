@@ -4,6 +4,9 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   getUsers, createUser, updateUser, resetUserPassword, getClasses,
 } from '../api/org'
+import { useAuthStore } from '../stores/auth'
+
+const auth = useAuthStore()
 
 const users = ref([])
 const loading = ref(false)
@@ -207,9 +210,22 @@ onMounted(load)
         <template #default="{ row }">
           <el-button link type="primary" @click="openEdit(row)">Edit</el-button>
           <el-button link @click="openResetPassword(row)">Reset password</el-button>
-          <el-button link :type="row.enabled ? 'danger' : 'success'" @click="confirmToggle(row)">
-            {{ row.enabled ? 'Disable' : 'Enable' }}
-          </el-button>
+          <el-tooltip
+            :disabled="row.id !== auth.user?.id"
+            content="You cannot disable your own account"
+            placement="top"
+          >
+            <span>
+              <el-button
+                link
+                :type="row.enabled ? 'danger' : 'success'"
+                :disabled="row.id === auth.user?.id"
+                @click="confirmToggle(row)"
+              >
+                {{ row.enabled ? 'Disable' : 'Enable' }}
+              </el-button>
+            </span>
+          </el-tooltip>
         </template>
       </el-table-column>
     </el-table>

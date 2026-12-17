@@ -153,6 +153,33 @@ class AttachmentServiceTest {
     }
 
     @Test
+    void download_byClassRepOfTheClass_isAllowed() throws Exception {
+        when(userMapper.selectOne(any(Wrapper.class))).thenReturn(user(4L, "CLASS_REP"));
+        when(attachmentMapper.selectById(1L)).thenReturn(attachment(1L, 1L, "abc123.png"));
+        when(applicationMapper.selectById(1L)).thenReturn(app(1L, 6L, ApplicationStatus.PENDING_FIRST));
+        when(userMapper.selectById(6L)).thenReturn(user(6L, "STUDENT"));
+        Files.write(tempDir.resolve("abc123.png"), new byte[]{5, 5});
+
+        DownloadFile file = service.download("rep1", 1L);
+
+        assertArrayEquals(new byte[]{5, 5}, file.content());
+    }
+
+    @Test
+    void download_byAdvisorOfTheClass_isAllowed() throws Exception {
+        when(userMapper.selectOne(any(Wrapper.class))).thenReturn(user(2L, "ADVISOR"));
+        when(attachmentMapper.selectById(1L)).thenReturn(attachment(1L, 1L, "abc123.png"));
+        when(applicationMapper.selectById(1L)).thenReturn(app(1L, 6L, ApplicationStatus.PENDING_FIRST));
+        when(userMapper.selectById(6L)).thenReturn(user(6L, "STUDENT"));
+        when(classMapper.selectCount(any(Wrapper.class))).thenReturn(1L);
+        Files.write(tempDir.resolve("abc123.png"), new byte[]{6, 6});
+
+        DownloadFile file = service.download("advisor1", 1L);
+
+        assertArrayEquals(new byte[]{6, 6}, file.content());
+    }
+
+    @Test
     void delete_byNonOwner_throws() {
         when(userMapper.selectOne(any(Wrapper.class))).thenReturn(user(6L, "STUDENT"));
         when(attachmentMapper.selectById(1L)).thenReturn(attachment(1L, 1L, "x.png"));

@@ -142,21 +142,38 @@
         etc., verified by unzipping and grepping the XML), denied scopes →
         2603 envelopes, regression green after the Content-Type fix below
 
+- [x] Stage 10 — Testing & security pass (first half, 2026-12-17):
+      - Permission JUnit tests through the REAL security chain:
+        `SecurityPermissionTest` (admin 200 / student 403 / rep 403 /
+        anonymous 401; only mappers mocked — no DB needed)
+      - Security audit done and written up in `docs/SECURITY-CHECKLIST.md`
+        (16 rules, each with where it is enforced + how it was checked,
+        plus honest known limits)
+      - Fix applied: nobody can disable their OWN account (2604) — no more
+        self-lockout; UsersView disables that button with a tooltip
+      - Extra tests: attachment download allowed for rep/advisor of the class,
+        UserService self-disable guard — `mvn test` 84/84 green,
+        `npm run build` OK
+      - Live: self-disable → 2604, disabled login → 1002, re-enable OK,
+        student on /api/users → 403
+      - PENDING (Day 8): peer-test Git Issues — none filed yet, fix when
+        they arrive
+
 ## Where we stopped (2026-12-17)
 
-**All nine functional stages are complete** - every required feature works
-and is tested. Remaining: Stage 10 (testing & security pass, fix peer-test
-Git Issues), Stage 11 (report, slides, demo script, defense practice).
-Backend detached with the `future` DB account; frontend on 5173.
+Stages 1-9 + the security pass are complete. Remaining work: peer-test
+issues (Day 8), then Stage 11 (report, slides, demo script, defense
+practice). Backend detached with the `future` DB account; frontend on 5173.
 
 ## Next
 
-1. **User: browser test + commit Stage 9.**
-2. Stage 10 — Testing & security pass: review every endpoint's permission
-   check, JUnit coverage of transitions/permissions/scoring, peer-test
-   Git Issues (Day 8).
-3. **User: confirm D1–D12** — STILL open; all decisions are now implemented
-   and must be confirmed before the defense (see Known problems 1).
+1. **User: browser test + commit Stage 10.**
+2. **User: confirm D1–D12** — STILL open (see Known problems 1); they must
+   be confirmed before the defense.
+3. Day 8 peer testing: fix the Git Issues filed against this repo; file
+   3-5 issues on a classmate's repo (rubric requirement).
+4. Stage 11 — Report (incl. AI usage log), slides, demo script, defense
+   practice.
 
 ## Known problems / open questions
 

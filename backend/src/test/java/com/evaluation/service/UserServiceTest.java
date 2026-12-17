@@ -1,11 +1,15 @@
 package com.evaluation.service;
 
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.evaluation.dto.UserCreateRequest;
 import com.evaluation.entity.ClassInfo;
 import com.evaluation.entity.User;
 import com.evaluation.exception.BusinessException;
 import com.evaluation.mapper.ClassMapper;
 import com.evaluation.mapper.UserMapper;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -18,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,6 +32,12 @@ class UserServiceTest {
     private UserMapper userMapper;
     private ClassMapper classMapper;
     private UserService service;
+
+    @BeforeAll
+    static void initMybatisPlus() {
+        TableInfoHelper.initTableInfo(
+                new MapperBuilderAssistant(new MybatisConfiguration(), ""), User.class);
+    }
 
     @BeforeEach
     void setUp() {
@@ -85,5 +96,50 @@ class UserServiceTest {
         // The hash must not be the plain password and must verify with BCrypt.
         assertNotEquals("123456", saved.getPasswordHash());
         assertTrue(new BCryptPasswordEncoder().matches("123456", saved.getPasswordHash()));
+    }
+
+    @Test
+    void update_disablingOwnAccount_throws() {
+        User requester = new User();
+        requester.setId(6L);
+        requester.setUsername("stu1");
+        requester.setRole("STUDENT");
+        when(userMapper.selectOne(any())).thenReturn(requester);
+        when(userMapper.selectById(6L)).thenReturn(requester);
+
+        com.evaluation.dto.UserUpdateRequest update = new com.evaluation.dto.UserUpdateRequest();
+        update.setRealName("Li Hua");
+        update.setRole("STUDENT");
+        update.setClassId(1L);
+        update.setEnabled(false);
+
+        assertThrows(BusinessException.class,
+                () -> service.update("stu1", 6L, update));
+        verify(userMapper, never()).update(any(), any());
+    }
+
+    @Test
+    void update_anotherUser_isAllowed() {
+        User requester = new User();
+        requester.setId(1L);
+        requester.setUsername("admin");
+        requester.setRole("ADMIN");
+        when(userMapper.selectOne(any())).thenReturn(requester);
+        User target = new User();
+        target.setId(6L);
+        target.setUsername("stu1");
+        target.setRole("STUDENT");
+        when(userMapper.selectById(6L)).thenReturn(target);
+        when(classMapper.selectById(1L)).thenReturn(new ClassInfo());
+
+        com.evaluation.dto.UserUpdateRequest update = new com.evaluation.dto.UserUpdateRequest();
+        update.setRealName("Li Hua");
+        update.setRole("STUDENT");
+        update.setClassId(1L);
+        update.setEnabled(false);
+
+        service.update("admin", 6L, update);
+
+        verify(userMapper).update(any(), any());
     }
 }
