@@ -74,6 +74,30 @@ public class ScoreService {
 
     public ScoreResponse myScore(String username) {
         User user = requireUser(username);
+        return scoreOf(user);
+    }
+
+    /**
+     * Any student's score for the active term, used by the individual
+     * report export. Allowed: the student themselves, the advisor of the
+     * student's class, or an admin.
+     */
+    public ScoreResponse scoreForStudent(String username, Long studentId) {
+        User requester = requireUser(username);
+        User student = userMapper.selectById(studentId);
+        if (student == null) {
+            throw new BusinessException(2202, "User not found");
+        }
+        boolean allowed = "ADMIN".equals(requester.getRole())
+                || requester.getId().equals(studentId)
+                || AccessScope.isAdvisorOfStudentClass(requester, student, classMapper);
+        if (!allowed) {
+            throw new BusinessException(2603, "You can only see the score of your own students");
+        }
+        return scoreOf(student);
+    }
+
+    private ScoreResponse scoreOf(User user) {
         EvaluationTerm active = requireActiveTerm();
         List<Category> categories = categoriesOf(active.getId());
         ContributionsResult bonus = computeContributions(user.getId(), active.getId(), categories);

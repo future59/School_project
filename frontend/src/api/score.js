@@ -43,5 +43,11 @@ export const downloadBaseScoreTemplate = () =>
 export const downloadDeductionTemplate = () =>
   downloadFile('/deductions/template', 'deduction-template.xlsx')
 
+// Excel exports (Stage 9)
+export const exportClassRanking = (classId) =>
+  downloadFile(`/exports/class-ranking?classId=${classId}`, `class-ranking-${classId}.xlsx`)
+export const exportStudentReport = (studentId) =>
+  downloadFile(`/exports/student-report?studentId=${studentId}`, `student-report-${studentId}.xlsx`)
+
 // Class roster for dropdowns (advisor / rep / admin)
 export const getClassStudents = (classId) => request.get(`/classes/${classId}/students`)

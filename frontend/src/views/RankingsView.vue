@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { getClassRanking, getMajorRanking } from '../api/score'
+import { getClassRanking, getMajorRanking, exportClassRanking } from '../api/score'
 import { getClasses, getMajors } from '../api/org'
 import { useAuthStore } from '../stores/auth'
 
@@ -96,6 +96,15 @@ onMounted(async () => {
       >
         <el-option v-for="m in majors" :key="m.id" :label="m.name" :value="m.id" />
       </el-select>
+      <el-button
+        v-if="activeTab === 'class' && selectedClassId !== null"
+        type="primary"
+        plain
+        class="export-button"
+        @click="exportClassRanking(selectedClassId)"
+      >
+        Export Excel
+      </el-button>
     </div>
 
     <el-table :data="rows" v-loading="loading" border>
@@ -142,6 +151,8 @@ onMounted(async () => {
 
 .selector {
   margin-bottom: 12px;
+  display: flex;
+  gap: 8px;
 }
 
 .hint {

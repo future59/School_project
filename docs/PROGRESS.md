@@ -126,22 +126,37 @@
         88.00 + 13.50 − 2.00 = 99.50, class/major rankings with D3
         tie-breaks, template download, roster, delete round-trip
 
-## Where we stopped (2026-12-16)
+- [x] Stage 9 — Excel export (2026-12-17), built and verified:
+      - Backend: `ExportService` + `GET /api/exports/class-ranking` and
+        `GET /api/exports/student-report` (EasyExcel .xlsx; ranking sheet =
+        the D3-ranked rows; report = student info + category breakdown +
+        deduction details + totals), `ScoreService.scoreForStudent`
+        (scope: self / advisor of the class / admin), scope re-checked on
+        every export
+      - Frontend: "Export Excel" button on RankingsView, "Export my report"
+        on MyScoresView
+      - Tests: `ExportServiceTest` (real .xlsx round-trip, content asserted),
+        `ScoreServiceTest` +2 scope tests — `mvn test` 75/75 green,
+        `npm run build` OK
+      - Live suite: both exports contain the right content (Rank/Li Hua/99.5
+        etc., verified by unzipping and grepping the XML), denied scopes →
+        2603 envelopes, regression green after the Content-Type fix below
 
-Stages 1-8 complete. All REQUIRED features now work: login/roles,
-organization, categories/rules, applications+attachments, two-level review,
-base scores + deductions (manual + Excel), automatic scoring, rankings,
-itemized breakdown. Only Stage 9 (Excel export) and Stage 10 (testing,
-security pass, peer fixes) remain. Backend detached with the `future` DB
-account; frontend on 5173.
+## Where we stopped (2026-12-17)
+
+**All nine functional stages are complete** - every required feature works
+and is tested. Remaining: Stage 10 (testing & security pass, fix peer-test
+Git Issues), Stage 11 (report, slides, demo script, defense practice).
+Backend detached with the `future` DB account; frontend on 5173.
 
 ## Next
 
-1. **User: browser test + commit Stage 8.**
-2. Stage 9 — Excel export (class ranking sheet + individual student report).
-3. Stage 10 — Testing & security pass, fix peer-test Git Issues.
-4. **User: confirm D1–D12** — D2/D3/D11 are now IMPLEMENTED and unconfirmed;
-   they must be confirmed before the defense (see Known problems 1).
+1. **User: browser test + commit Stage 9.**
+2. Stage 10 — Testing & security pass: review every endpoint's permission
+   check, JUnit coverage of transitions/permissions/scoring, peer-test
+   Git Issues (Day 8).
+3. **User: confirm D1–D12** — STILL open; all decisions are now implemented
+   and must be confirmed before the defense (see Known problems 1).
 
 ## Known problems / open questions
 

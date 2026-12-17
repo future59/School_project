@@ -197,6 +197,41 @@ class ScoreServiceTest {
         assertEquals(0, new BigDecimal("2.50").compareTo(response.getDeductions()));
     }
 
+    // ------------------------------------------------------- scoreForStudent
+
+    @Test
+    void scoreForStudent_byAdvisorOfTheClass_allowed() {
+        User advisor = new User();
+        advisor.setId(2L);
+        advisor.setUsername("advisor1");
+        advisor.setRole("ADVISOR");
+        when(userMapper.selectOne(any(Wrapper.class))).thenReturn(advisor);
+        User student = user();
+        student.setClassId(1L);
+        when(userMapper.selectById(6L)).thenReturn(student);
+        when(classMapper.selectCount(any(Wrapper.class))).thenReturn(1L);
+        when(termMapper.selectOne(any(Wrapper.class))).thenReturn(term());
+        when(categoryMapper.selectList(any(Wrapper.class))).thenReturn(List.of());
+        when(applicationMapper.selectList(any(Wrapper.class))).thenReturn(List.of());
+
+        ScoreResponse response = service.scoreForStudent("advisor1", 6L);
+
+        assertEquals(0, new BigDecimal("0.00").compareTo(response.getTotal()));
+    }
+
+    @Test
+    void scoreForStudent_byStranger_throws() {
+        User stranger = user();
+        stranger.setId(7L);
+        when(userMapper.selectOne(any(Wrapper.class))).thenReturn(stranger);
+        when(userMapper.selectById(6L)).thenReturn(user());
+        when(classMapper.selectCount(any(Wrapper.class))).thenReturn(0L);
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                com.evaluation.exception.BusinessException.class,
+                () -> service.scoreForStudent("stu2", 6L));
+    }
+
     // ------------------------------------------------------------- D3 ranking
 
     private ScoreService.StudentTotals totals(User student, String base, String bonus,

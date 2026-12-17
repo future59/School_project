@@ -1,7 +1,9 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { getMyScore } from '../api/score'
+import { getMyScore, exportStudentReport } from '../api/score'
+import { useAuthStore } from '../stores/auth'
 
+const auth = useAuthStore()
 const score = ref(null)
 const loading = ref(false)
 
@@ -23,7 +25,12 @@ onMounted(load)
   <div v-loading="loading">
     <div class="toolbar">
       <h2>My Scores</h2>
-      <el-button @click="load">Refresh</el-button>
+      <div class="actions">
+        <el-button type="primary" plain @click="exportStudentReport(auth.user?.id)">
+          Export my report
+        </el-button>
+        <el-button @click="load">Refresh</el-button>
+      </div>
     </div>
 
     <template v-if="score">
@@ -63,6 +70,11 @@ onMounted(load)
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
 }
 
 .total-card {
