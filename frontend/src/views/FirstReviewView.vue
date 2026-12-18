@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getFirstQueue, firstReview, getReviewHistory } from '../api/review'
 import { getApplication, downloadAttachment } from '../api/application'
-import { statusMeta } from '../utils/status'
+import StatusTag from '../components/StatusTag.vue'
 import ReviewTimeline from '../components/ReviewTimeline.vue'
 
 const queue = ref([])
@@ -98,7 +98,7 @@ onMounted(load)
           <el-descriptions-item label="Title" :span="2">{{ current.title }}</el-descriptions-item>
           <el-descriptions-item label="Points requested">{{ current.pointsRequested }}</el-descriptions-item>
           <el-descriptions-item label="Status">
-            <el-tag :type="statusMeta(current.status).type">{{ statusMeta(current.status).label }}</el-tag>
+            <StatusTag :status="current.status" />
           </el-descriptions-item>
           <el-descriptions-item label="Description" :span="2">{{ current.description || '—' }}</el-descriptions-item>
         </el-descriptions>

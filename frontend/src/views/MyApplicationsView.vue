@@ -7,7 +7,7 @@ import {
 } from '../api/application'
 import { getTerms, getCategories } from '../api/category'
 import { getReviewHistory } from '../api/review'
-import { statusMeta } from '../utils/status'
+import StatusTag from '../components/StatusTag.vue'
 import ReviewTimeline from '../components/ReviewTimeline.vue'
 
 const applications = ref([])
@@ -171,9 +171,9 @@ onMounted(load)
       <el-table-column prop="title" label="Title" />
       <el-table-column prop="categoryName" label="Category" />
       <el-table-column prop="pointsRequested" label="Points" width="90" />
-      <el-table-column label="Status" width="190">
+      <el-table-column label="Status" width="200">
         <template #default="{ row }">
-          <el-tag :type="statusMeta(row.status).type">{{ statusMeta(row.status).label }}</el-tag>
+          <StatusTag :status="row.status" />
         </template>
       </el-table-column>
       <el-table-column prop="updatedAt" label="Updated" width="170">
@@ -227,7 +227,7 @@ onMounted(load)
           <el-descriptions-item label="Category">{{ details.categoryName }}</el-descriptions-item>
           <el-descriptions-item label="Points requested">{{ details.pointsRequested }}</el-descriptions-item>
           <el-descriptions-item label="Status">
-            <el-tag :type="statusMeta(details.status).type">{{ statusMeta(details.status).label }}</el-tag>
+            <StatusTag :status="details.status" />
           </el-descriptions-item>
           <el-descriptions-item label="Description">{{ details.description || '—' }}</el-descriptions-item>
         </el-descriptions>

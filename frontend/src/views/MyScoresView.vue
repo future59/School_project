@@ -18,6 +18,14 @@ async function load() {
   }
 }
 
+// How much of the category's possible contribution is reached
+// (possible = cap × weight, when the cap is fully used).
+function sharePercent(row) {
+  const possible = Number(row.cap) * Number(row.weight)
+  if (!possible) return 0
+  return Math.round((Number(row.contribution) / possible) * 100)
+}
+
 onMounted(load)
 </script>
 
@@ -42,14 +50,25 @@ onMounted(load)
         </div>
       </div>
 
-      <el-table :data="score.contributions" border>
+      <el-table :data="score.contributions" border stripe>
         <el-table-column prop="categoryName" label="Category" />
-        <el-table-column prop="approvedPoints" label="Approved points" width="140" />
-        <el-table-column prop="cap" label="Cap" width="100" />
-        <el-table-column prop="weight" label="Weight" width="100" />
-        <el-table-column label="Contribution" width="140">
+        <el-table-column prop="approvedPoints" label="Approved points" width="130" />
+        <el-table-column prop="cap" label="Cap" width="90" />
+        <el-table-column prop="weight" label="Weight" width="90" />
+        <el-table-column label="Contribution" width="110">
           <template #default="{ row }">
             <b>{{ row.contribution }}</b>
+          </template>
+        </el-table-column>
+        <el-table-column label="Share of possible" min-width="180">
+          <template #default="{ row }">
+            <el-progress
+              :percentage="sharePercent(row)"
+              :stroke-width="10"
+              :show-text="false"
+              :color="sharePercent(row) >= 100 ? '#67c23a' : '#409eff'"
+            />
+            <span class="share-text">{{ sharePercent(row) }}%</span>
           </template>
         </el-table-column>
       </el-table>
@@ -78,29 +97,34 @@ onMounted(load)
 }
 
 .total-card {
-  background: #fff;
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  padding: 20px;
+  background: linear-gradient(135deg, #1f2d3d 0%, #2d4a6b 100%);
+  border-radius: 12px;
+  padding: 24px;
   text-align: center;
   margin-bottom: 16px;
 }
 
 .total-label {
-  color: #909399;
+  color: #cfd8e3;
   font-size: 14px;
 }
 
 .total-value {
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 700;
-  color: #409eff;
+  color: #ffffff;
   margin: 4px 0;
 }
 
 .total-formula {
-  color: #909399;
+  color: #a8b6c8;
   font-size: 12px;
+}
+
+.share-text {
+  font-size: 12px;
+  color: #909399;
+  margin-left: 6px;
 }
 
 .hint {

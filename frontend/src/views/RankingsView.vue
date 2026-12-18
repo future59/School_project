@@ -107,7 +107,18 @@ onMounted(async () => {
       </el-button>
     </div>
 
-    <el-table :data="rows" v-loading="loading" border>
+    <!-- Top-3 podium -->
+    <el-row v-if="rows.length" :gutter="12" class="podium">
+      <el-col v-for="r in rows.slice(0, 3)" :key="r.rank" :span="8">
+        <div class="podium-card" :class="`rank-${r.rank}`">
+          <div class="medal">{{ ['🥇', '🥈', '🥉'][r.rank - 1] }}</div>
+          <div class="podium-name">{{ r.studentName }}</div>
+          <div class="podium-total">{{ r.total }}</div>
+        </div>
+      </el-col>
+    </el-row>
+
+    <el-table :data="rows" v-loading="loading" border stripe>
       <el-table-column prop="rank" label="Rank" width="80">
         <template #default="{ row }">
           <el-tag v-if="row.rank <= 3" :type="['', 'danger', 'warning', 'success'][row.rank]" effect="dark">
@@ -153,6 +164,46 @@ onMounted(async () => {
   margin-bottom: 12px;
   display: flex;
   gap: 8px;
+}
+
+.podium {
+  margin-bottom: 12px;
+}
+
+.podium-card {
+  background: #fff;
+  border: 1px solid #e8eaee;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+
+.rank-1 {
+  border-top: 3px solid #f7ba2a;
+}
+
+.rank-2 {
+  border-top: 3px solid #c0c4cc;
+}
+
+.rank-3 {
+  border-top: 3px solid #cd7f32;
+}
+
+.medal {
+  font-size: 28px;
+}
+
+.podium-name {
+  font-weight: 600;
+  color: #1f2d3d;
+  margin: 4px 0;
+}
+
+.podium-total {
+  font-size: 20px;
+  font-weight: 700;
+  color: #409eff;
 }
 
 .hint {

@@ -136,4 +136,4 @@ Open http://localhost:5173 (dev server proxies `/api` to the backend on 8080).
 - `docs/10-final-report.md` — final report (incl. the rubric's AI-usage section)
 - `docs/11-demo-script.md` — 5–8 min defense demo script
 - `docs/12-defense-qa.md` — per-file talking points, Q&A bank, live micro-modification practice
-- `docs/slides/defense-slides.pptx` — presentation slides (regenerate: `node /tmp/slides-gen/gen-slides.mjs`)
+- `docs/slides/defense-slides.pptx` — presentation slides (13 slides; regenerate: `cd docs/slides && npm install pptxgenjs && node gen-slides.mjs`)

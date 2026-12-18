@@ -163,8 +163,11 @@
       (2026-12-18):
       - `docs/10-final-report.md` — full report incl. the rubric's required
         AI-usage section (tools, modules, 11 bugs found & fixed, verification)
-      - `docs/slides/defense-slides.pptx` — 12 slides (generated with
-        pptxgenjs via npm; regenerable script in /tmp/slides-gen)
+      - `docs/slides/defense-slides.pptx` — 13 slides, redesigned
+        (2026-12-18): full design system, drawn architecture + state-machine
+        diagrams, test-count chart, podium-style flows; verified by
+        LibreOffice render + text-layout checks; regenerable script kept in
+        `docs/slides/gen-slides.mjs`
       - `docs/11-demo-script.md` — minute-by-minute 5–8 min defense flow
         incl. instructor-requested edge cases
       - `docs/12-defense-qa.md` — per-file talking points, 13-question
@@ -186,12 +189,25 @@
         averages incl. CS Class 1 47.38), advisor1 sees only CS classes,
         student → 403
 
+- [x] UI polish pass (2026-12-18):
+      - Login: gradient background, logo, card, remembered username
+      - MainLayout: brand block, header shows the current page, user chip with
+        avatar dropdown (info + logout), PENDING-count badges on the review
+        menu items
+      - Global: main.css (cards, striped tables, dialog radius, headings),
+        route fade transitions, shared StatusTag component (colored dot + tag)
+      - My Scores: dark gradient total card + per-category progress bars
+        (share of possible contribution)
+      - Rankings: top-3 podium cards with medals
+      - `npm run build` OK; no backend changes
+
 ## Where we stopped (2026-12-18, Day 5)
 
 Everything is built — all required features plus the optional ECharts
-dashboard. The Day 6 CHANGE REQUEST arrives tomorrow — paste it here and
-we will show its effect on DB/backend/frontend/tests, then implement it
-step by step. Day 8 = peer testing.
+dashboard and the UI polish pass. The Day 6 CHANGE REQUEST arrives
+tomorrow — paste it here and we will show its effect on
+DB/backend/frontend/tests, then implement it step by step. Day 8 =
+peer testing.
 
 ## Next
 
