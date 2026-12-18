@@ -164,9 +164,11 @@ onMounted(load)
   <div>
     <div class="toolbar">
       <h2>My Applications</h2>
-      <el-button type="primary" @click="openCreate">New application</el-button>
+      <el-button type="primary" @click="openCreate">
+        <el-icon><Plus /></el-icon>&nbsp;New application
+      </el-button>
     </div>
-    <el-table :data="applications" v-loading="loading" border>
+    <el-table :data="applications" v-loading="loading" border stripe empty-text="No applications yet — submit your first one">
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column prop="title" label="Title" />
       <el-table-column prop="categoryName" label="Category" />

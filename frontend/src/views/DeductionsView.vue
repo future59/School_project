@@ -147,7 +147,9 @@ onMounted(async () => {
         <el-upload :show-file-list="false" :http-request="handleImport" accept=".xlsx" :disabled="uploading">
           <el-button :loading="uploading" plain>Import Excel</el-button>
         </el-upload>
-        <el-button type="primary" @click="openCreate">New deduction</el-button>
+        <el-button type="primary" @click="openCreate">
+          <el-icon><Plus /></el-icon>&nbsp;New deduction
+        </el-button>
       </div>
     </div>
 
@@ -158,7 +160,7 @@ onMounted(async () => {
       title="Deductions are subtracted in the formula. The Excel template has three columns: studentNo, amount, reason."
     />
 
-    <el-table :data="rows" v-loading="loading" border>
+    <el-table :data="rows" v-loading="loading" border stripe empty-text="No deductions in this class yet">
       <el-table-column prop="studentNo" label="Student no." width="130" />
       <el-table-column prop="studentName" label="Student" />
       <el-table-column prop="amount" label="Amount" width="100" />

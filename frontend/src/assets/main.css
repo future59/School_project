@@ -56,3 +56,65 @@ h2 {
 .fade-leave-to {
   opacity: 0;
 }
+
+/* ---------------------------------------------------------------- dark mode */
+/* Element Plus dark vars handle its own components; these are OUR custom
+   surfaces (headers, cards, podiums, dashboard tiles, headings). */
+html.dark body {
+  background-color: #141414;
+}
+
+html.dark h2 {
+  color: #e5eaf3;
+}
+
+html.dark .header,
+html.dark .el-card {
+  background-color: #1d1e1f;
+  border-color: #414243;
+}
+
+html.dark .header {
+  border-bottom-color: #414243;
+}
+
+html.dark .header-title,
+html.dark .user-name {
+  color: #e5eaf3;
+}
+
+html.dark .main {
+  background-color: #141414;
+}
+
+html.dark .card,
+html.dark .podium-card {
+  background: #1d1e1f;
+  border-color: #414243;
+}
+
+html.dark .podium-name {
+  color: #e5eaf3;
+}
+
+html.dark .num,
+html.dark .podium-total {
+  color: #79bbff;
+}
+
+html.dark .brand {
+  border-bottom: 1px solid #2b2f36;
+}
+
+html.dark .login-page {
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 60%, #1f3a5f 140%);
+}
+
+html.dark .el-table th.el-table__cell {
+  background-color: #262727 !important;
+  color: #a3a6ad;
+}
+
+html.dark .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background: #1a1b1c;
+}

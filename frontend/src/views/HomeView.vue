@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { getDashboard } from '../api/dashboard'
 import { getMyApplications } from '../api/application'
@@ -7,9 +8,14 @@ import { getMyScore } from '../api/score'
 import { statusMeta } from '../utils/status'
 import EChart from '../components/EChart.vue'
 
+const router = useRouter()
 const auth = useAuthStore()
 // Managers get the full dashboard; students get a personal mini-dashboard.
 const isManager = computed(() => ['ADMIN', 'ADVISOR'].includes(auth.role))
+
+const today = new Date().toLocaleDateString(undefined, {
+  year: 'numeric', month: 'long', day: 'numeric', weekday: 'long',
+})
 
 const dashboard = ref(null)
 const myApplications = ref([])
@@ -105,7 +111,26 @@ onMounted(load)
 
 <template>
   <div>
-    <h2>Welcome, {{ auth.user?.realName }}</h2>
+    <div class="greeting">
+      <div>
+        <h2>Welcome, {{ auth.user?.realName }}</h2>
+        <span class="date">{{ today }}</span>
+      </div>
+      <!-- quick actions -->
+      <div class="quick-actions">
+        <template v-if="isManager && auth.role === 'ADVISOR'">
+          <el-button type="primary" plain @click="router.push('/second-review')">
+            <el-icon><Checked /></el-icon>&nbsp;Second Review
+            <el-badge v-if="dashboard?.pendingSecond" :value="dashboard.pendingSecond" class="qa-badge" />
+          </el-button>
+        </template>
+        <template v-else-if="!isManager">
+          <el-button type="primary" @click="router.push('/my-applications')">
+            <el-icon><Plus /></el-icon>&nbsp;New application
+          </el-button>
+        </template>
+      </div>
+    </div>
 
     <!-- ADMIN / ADVISOR dashboard -->
     <template v-if="isManager">
@@ -173,6 +198,27 @@ onMounted(load)
 </template>
 
 <style scoped>
+.greeting {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.date {
+  color: #909399;
+  font-size: 13px;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.qa-badge {
+  margin-left: 6px;
+}
+
 .cards {
   margin-bottom: 12px;
 }

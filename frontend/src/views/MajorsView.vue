@@ -89,9 +89,11 @@ onMounted(load)
   <div>
     <div class="toolbar">
       <h2>Majors</h2>
-      <el-button type="primary" @click="openCreate">New major</el-button>
+      <el-button type="primary" @click="openCreate">
+        <el-icon><Plus /></el-icon>&nbsp;New major
+      </el-button>
     </div>
-    <el-table :data="majors" v-loading="loading" border>
+    <el-table :data="majors" v-loading="loading" border stripe empty-text="No majors yet — create the first one">
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="code" label="Code" width="120" />
       <el-table-column prop="name" label="Name" />

@@ -118,7 +118,7 @@ onMounted(async () => {
       </el-col>
     </el-row>
 
-    <el-table :data="rows" v-loading="loading" border stripe>
+    <el-table :data="rows" v-loading="loading" border stripe empty-text="No students in this scope yet">
       <el-table-column prop="rank" label="Rank" width="80">
         <template #default="{ row }">
           <el-tag v-if="row.rank <= 3" :type="['', 'danger', 'warning', 'success'][row.rank]" effect="dark">

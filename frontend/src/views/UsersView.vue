@@ -186,9 +186,11 @@ onMounted(load)
   <div>
     <div class="toolbar">
       <h2>Users</h2>
-      <el-button type="primary" @click="openCreate">New user</el-button>
+      <el-button type="primary" @click="openCreate">
+        <el-icon><Plus /></el-icon>&nbsp;New user
+      </el-button>
     </div>
-    <el-table :data="users" v-loading="loading" border>
+    <el-table :data="users" v-loading="loading" border stripe empty-text="No users yet">
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column prop="username" label="Username" />
       <el-table-column prop="realName" label="Real name" />

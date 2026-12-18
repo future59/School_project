@@ -113,9 +113,11 @@ onMounted(load)
   <div>
     <div class="toolbar">
       <h2>Classes</h2>
-      <el-button type="primary" @click="openCreate">New class</el-button>
+      <el-button type="primary" @click="openCreate">
+        <el-icon><Plus /></el-icon>&nbsp;New class
+      </el-button>
     </div>
-    <el-table :data="classes" v-loading="loading" border>
+    <el-table :data="classes" v-loading="loading" border stripe empty-text="No classes yet">
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column prop="name" label="Name" />
       <el-table-column prop="majorName" label="Major" />

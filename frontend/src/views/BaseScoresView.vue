@@ -118,7 +118,7 @@ onMounted(async () => {
       title="One base score (0–100) per student for the active term. The Excel template has two columns: studentNo, score."
     />
 
-    <el-table :data="rows" v-loading="loading" border>
+    <el-table :data="rows" v-loading="loading" border stripe empty-text="No students in this class yet">
       <el-table-column prop="studentNo" label="Student no." width="130" />
       <el-table-column prop="studentName" label="Student" />
       <el-table-column prop="score" label="Base score" width="140">

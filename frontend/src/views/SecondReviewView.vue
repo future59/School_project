@@ -98,12 +98,14 @@ onMounted(load)
       <h2>Second Review — my classes</h2>
       <div class="actions">
         <el-button :disabled="selection.length === 0" type="primary" @click="batchApprove">
-          Batch approve ({{ selection.length }})
+          <el-icon><Select /></el-icon>&nbsp;Batch approve ({{ selection.length }})
         </el-button>
-        <el-button @click="load">Refresh</el-button>
+        <el-button @click="load">
+          <el-icon><Refresh /></el-icon>&nbsp;Refresh
+        </el-button>
       </div>
     </div>
-    <el-table :data="queue" v-loading="loading" border @selection-change="(rows) => (selection = rows)">
+    <el-table :data="queue" v-loading="loading" border stripe empty-text="Nothing waiting — queue is clear 🎉" @selection-change="(rows) => (selection = rows)">
       <el-table-column type="selection" width="45" />
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column label="Student" width="160">

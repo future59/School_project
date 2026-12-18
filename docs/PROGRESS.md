@@ -200,6 +200,18 @@
         (share of possible contribution)
       - Rankings: top-3 podium cards with medals
       - `npm run build` OK; no backend changes
+- [x] Design & QoL pass 2 (2026-12-19):
+      - Dark mode (Element Plus dark vars + custom surface overrides),
+        persisted toggle in the header; ECharts re-init on theme change
+      - Collapsible sidebar (persisted, icon-only mode with tooltips)
+      - Element Plus icons: every menu item, key buttons, logout, theme,
+        fold, batch approve, refresh
+      - Login redirects back to the page the user originally wanted;
+        last username remembered
+      - Dashboard: date greeting + role-aware quick actions (advisor:
+        Second Review with pending badge; students: New application)
+      - All tables: striped + friendly empty states
+      - `npm run build` OK; no backend changes
 
 ## Where we stopped (2026-12-18, Day 5)
 

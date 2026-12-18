@@ -57,7 +57,8 @@ router.beforeEach((to) => {
     return auth.isLoggedIn ? '/' : true
   }
   if (!auth.isLoggedIn) {
-    return '/login'
+    // remember where the user wanted to go; login sends them back there
+    return { path: '/login', query: { redirect: to.fullPath } }
   }
   if (to.meta.roles && !to.meta.roles.includes(auth.role)) {
     return '/'

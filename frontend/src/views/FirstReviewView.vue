@@ -68,9 +68,11 @@ onMounted(load)
   <div>
     <div class="toolbar">
       <h2>First Review — my class</h2>
-      <el-button @click="load">Refresh</el-button>
+      <el-button @click="load">
+        <el-icon><Refresh /></el-icon>&nbsp;Refresh
+      </el-button>
     </div>
-    <el-table :data="queue" v-loading="loading" border>
+    <el-table :data="queue" v-loading="loading" border stripe empty-text="Nothing waiting — queue is clear 🎉">
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column label="Student" width="160">
         <template #default="{ row }">{{ row.studentName }} ({{ row.studentNo }})</template>

@@ -139,7 +139,9 @@ onMounted(async () => {
         <el-select v-model="selectedTermId" style="width: 280px" @change="onTermChange">
           <el-option v-for="t in terms" :key="t.id" :label="termLabel(t)" :value="t.id" />
         </el-select>
-        <el-button type="primary" @click="openCreate">New category</el-button>
+        <el-button type="primary" @click="openCreate">
+          <el-icon><Plus /></el-icon>&nbsp;New category
+        </el-button>
       </div>
     </div>
     <el-alert
@@ -148,7 +150,7 @@ onMounted(async () => {
       :closable="false"
       title="Caps and weights are stored in the database and drive the score formula: min(approved points, cap) × weight."
     />
-    <el-table :data="categories" v-loading="loading" border>
+    <el-table :data="categories" v-loading="loading" border stripe empty-text="No categories in this term yet">
       <el-table-column prop="sortOrder" label="#" width="60" />
       <el-table-column prop="name" label="Name" />
       <el-table-column prop="description" label="Description" />
