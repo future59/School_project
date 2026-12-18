@@ -1,0 +1,58 @@
+/* Global look & feel refinements (loaded after Element Plus). */
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  background-color: #f0f2f5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cards: softer shadow, consistent radius */
+.el-card {
+  border-radius: 10px;
+  border: 1px solid #e8eaee;
+  box-shadow: 0 1px 4px rgba(31, 45, 61, 0.06);
+}
+
+.el-card__header {
+  font-weight: 600;
+}
+
+/* Tables: striped, airier */
+.el-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  background-color: #f7f8fa !important;
+  color: #4a5568;
+  font-weight: 600;
+}
+
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background: #fafbfc;
+}
+
+/* Dialogs */
+.el-dialog {
+  border-radius: 12px;
+}
+
+/* Page headings */
+h2 {
+  color: #1f2d3d;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Route transition (App.vue) */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
